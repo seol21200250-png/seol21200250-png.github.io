@@ -6,17 +6,18 @@
 <title>야화 취업사주</title>
 <meta name="description" content="취준생을 위한 오늘의 사주 · 입사 지원 타이밍 · 면접 개운법. 생년월일로 내 일간 1초 확인">
 <link rel="stylesheet" href="style.css">
+<style>.spouse{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(255,150,180,.08);border:1px solid rgba(255,150,180,.4)}.sp-h{font-weight:800;color:#ff9bb8}.sp-big{font-size:2rem;font-weight:800;color:var(--text);margin:4px 0}</style>
 </head>
 <body>
 <main>
   <span class="tag">夜化 · 하루의 답은, 밤에 있다</span>
   <h1>야화 취업사주</h1>
-  <p>취준생을 위한 오늘의 사주.<br>
-  <strong>매일 아침 7시</strong> 오늘의 운세, <strong>월~토</strong> 입사 지원 타이밍·면접운·연락운 등 취업운을 올립니다.</p>
+  <p>어려운 사주, 쉽고 재밌게 알려드려요.<br>
+  <strong>매일 아침 7시</strong> 오늘의 운세, 띠별 운세 · 궁합 · 재물운 이야기를 올립니다.</p>
 
   <div class="card" id="ilgan">
-    <h2 style="margin-top:0">내 일간(日干) 1초 확인</h2>
-    <p>취업운 영상은 <strong>일간</strong> 기준이에요. 생일이 <strong>양력인지 음력인지</strong> 꼭 골라주세요.</p>
+    <h2 style="margin-top:0">내 일간 · 배우자 자리 1초 확인</h2>
+    <p>생일만 넣으면 <strong>나(일간)</strong>와 <strong>내 배우자 자리(일지)</strong>를 알려드려요. 생일이 <strong>양력인지 음력인지</strong> 꼭 골라주세요.</p>
     <div>
       <span class="seg" role="radiogroup" aria-label="양력/음력">
         <label><input type="radio" name="cal" value="solar" checked><span>양력</span></label>
@@ -38,6 +39,13 @@
       <div class="big" id="stem"></div>
       <p><strong id="name"></strong></p>
       <p id="trait"></p>
+      <div class="spouse">
+        <div class="sp-h">💑 내 배우자 자리</div>
+        <div class="sp-big" id="spAnimal"></div>
+        <p id="spText"></p>
+        <p class="small">배우자 자리(일지)는 태어난 날의 아랫글자예요. 나와 가장 가까운 사람, 그리고 내가 끌리는 사람의 모습을 보여줘요.</p>
+        <a class="btn" href="easy.html">내 결혼운 · 궁합 자세히 보기</a>
+      </div>
       <p class="small">※ 밤 11시 이후 출생이라면 다음 날로도 한 번 확인해 보세요. (자시 기준은 학파마다 달라요)</p>
     </div>
   </div>
@@ -77,6 +85,21 @@ const TRAIT = [
   "넓은 바다. 큰 시야와 전략이 강점이에요. 기획·무역 직무와 잘 맞아요.",
   "촉촉한 이슬비. 직관과 공감력이 뛰어나요. 상담·콘텐츠 직무와 잘 맞아요."
 ];
+const ANI = ["쥐","소","호랑이","토끼","용","뱀","말","양","원숭이","닭","개","돼지"];
+const SPOUSE = [
+  "영리하고 생활력 강한 사람. 대화가 잘 통하고, 알뜰하게 살림을 꾸려요.",
+  "성실하고 묵묵한 사람. 표현은 서툴러도 끝까지 책임지는 든든한 짝이에요.",
+  "듬직한 리더형. 앞장서서 끌어주고, 함께 있으면 마음이 놓여요.",
+  "다정하고 섬세한 사람. 집안 분위기를 부드럽고 따뜻하게 만들어요.",
+  "꿈이 크고 능력 있는 사람. 함께하면 생활의 판이 커져요.",
+  "지혜롭고 신중한 사람. 겉은 차분해도 속정은 누구보다 깊어요.",
+  "밝고 활발한 사람. 함께 있으면 에너지가 넘치고 웃을 일이 많아요.",
+  "온순하고 정 많은 사람. 가정적이고 배려심이 깊어요.",
+  "재치 있고 재주 많은 사람. 어떤 상황에서도 길을 찾아내요.",
+  "꼼꼼하고 부지런한 사람. 계획적이라 믿고 맡길 수 있어요.",
+  "의리 있고 한결같은 사람. 한번 내 편이면 끝까지 지켜줘요.",
+  "너그럽고 복스러운 사람. 베풀 줄 알아서 주변에 사람이 모여요."
+];
 function pillar(y, m, d) {
   const days = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
   const jdn = days + 2440588;               // 율리우스 적일
@@ -112,6 +135,8 @@ $("go").addEventListener("click", () => {
   $("stem").textContent = HANJA[s];
   $("name").textContent = `내 일간은 ${STEMS[s]}${EL[s]} (${HANJA[s]})`;
   $("trait").textContent = TRAIT[s];
+  $("spAnimal").textContent = `${BRH[b]} · ${ANI[b]}`;
+  $("spText").textContent = SPOUSE[b];
   $("result").classList.add("show");
 });
 </script>
