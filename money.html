@@ -54,18 +54,18 @@
       <p id="next" style="color:var(--text);font-weight:700;margin:4px 0"></p>
       <p id="why"></p>
       <div class="dlist" id="list"></div>
-      <p class="small" style="margin-top:12px">💰 = 재물 기운이 들어오는 대운 · 점선 = 지금 지나는 대운</p>
+      <p class="small" style="margin-top:12px">💰 = 돈이 모이는 대운 · 점선 = 지금 지나는 대운</p>
       <a class="btn" href="easy.html">이 시기에 무엇을 해야 할지 자세히 보기</a>
       <p class="small" style="margin-top:12px">※ 태어난 시간 없이 낮 12시 기준으로 계산했어요. 절기 바뀌는 날 태어났거나, 나이 세는 법·학파에 따라 1년 정도 차이 날 수 있어요.<br>
-      ※ 재물 대운은 ‘기회가 들어오는 시기’라는 전통적인 풀이예요. 사주 전체의 균형에 따라 체감은 사람마다 달라요.</p>
+      ※ 태어난 시간을 빼고 어림한 풀이라, 시간에 따라 강약이 달라질 수 있어요. 정확한 건 사주 전체를 봐야 해요.</p>
     </div>
   </div>
 
   <div class="card">
     <h2 style="margin-top:0">어떻게 계산하나요?</h2>
-    <p>① 태어난 날의 기운(일간)이 <strong>이기는 오행</strong>이 나의 재물이에요. (목→토, 화→금, 토→수, 금→목, 수→화)<br>
-    ② 생일과 절기 사이 날짜로 <strong>대운이 바뀌는 나이</strong>를 구해요.<br>
-    ③ 10년씩 바뀌는 대운 중, 재물 오행이 들어오는 시기를 표시해요.</p>
+    <p>① 태어난 날의 기운(일간)이 사주 안에서 <strong>강한지 약한지</strong> 봐요.<br>
+    ② 강하면 재물·재능 기운이, 약하면 나를 받쳐주는 기운이 들어올 때 <strong>돈이 모인다</strong>고 봐요. (억부법)<br>
+    ③ 생일과 절기 사이 날짜로 <strong>대운이 바뀌는 나이</strong>를 구하고, 그중 돈이 모이는 10년을 표시해요.</p>
   </div>
 
   <footer>
@@ -114,24 +114,31 @@ $("go").addEventListener("click", () => {
   const birth = Date.UTC(sy, sm - 1, sd, 12) / 60000;      // 한국시간 낮 12시 (분)
   let i = JIE.length - 1;
   while (i > 0 && JIE[i][0] > birth) i--;
-  const [prevT, monthK, yStem] = JIE[i], nextT = JIE[i + 1][0];
+  const [prevT, monthK, yStem, yBr] = JIE[i], nextT = JIE[i + 1][0];
   const forward = (yStem % 2 === 0) === male;              // 양년 남자 · 음년 여자 = 순행
   const days = (forward ? nextT - birth : birth - prevT) / 1440;
   const start = Math.max(1, Math.round(days / 3));
   const day = dayIdx(sy, sm, sd), me = SEL[day % 10], money = (me + 2) % 5;
+  // 신강·신약 (시간 없이 연·월·일 기둥으로 어림): 나와 같은 오행 + 나를 낳는 오행이 얼마나 많은가
+  const parts = [[SEL[yStem], 1], [BEL[yBr], 1], [SEL[monthK % 10], 1], [BEL[monthK % 12], 3], [BEL[day % 12], 1.5]];
+  const helps = e => e === me || e === (me + 4) % 5;
+  const sup = parts.reduce((t, [e, w]) => t + (helps(e) ? w : 0), 0);
+  const strong = sup / 7.5 >= 0.45;
+  // 강하면: 재물(내가 이기는) · 식상(내가 낳는) 기운이 돈 / 약하면: 나를 돕는(같은·낳아주는) 기운이 와야 돈을 붙잡음
+  const good = strong ? [money, (me + 1) % 5] : [me, (me + 4) % 5];
   const now = new Date().getFullYear() - sy;
   const gold = [];
   $("list").innerHTML = "";
   for (let k = 1; k <= 9; k++) {
     const g = ((monthK + (forward ? k : -k)) % 60 + 60) % 60;
     const a0 = start + (k - 1) * 10, a1 = a0 + 9;
-    const hit = (SEL[g % 10] === money) + (BEL[g % 12] === money);
+    const hit = good.includes(SEL[g % 10]) + 2 * good.includes(BEL[g % 12]);   // 대운은 아랫글자(지지) 힘이 더 커요
     const row = document.createElement("div");
-    row.className = "drow" + (hit ? " gold" : "") + (now >= a0 && now <= a1 ? " now" : "");
-    const why = hit === 2 ? "💰💰 재물 기운이 위아래로 가득" : hit ? "💰 재물 기운이 들어와요" : "";
+    row.className = "drow" + (hit >= 2 ? " gold" : "") + (now >= a0 && now <= a1 ? " now" : "");
+    const why = hit === 3 ? "💰💰 돈 기운이 위아래로 가득" : hit === 2 ? "💰 돈 기운이 들어와요" : hit === 1 ? "작은 기회" : "";
     row.innerHTML = `<span class="age">${a0}~${a1}세</span><span class="gz">${gzh(g)}</span><span class="why">${gz(g)} 대운 ${why}</span>`;
     $("list").appendChild(row);
-    if (hit) gold.push([a0, a1]);
+    if (hit >= 2) gold.push([a0, a1]);
   }
   $("info").textContent = `양력 ${sy}.${sm}.${sd}${from} · ${male ? "남자" : "여자"} · 일주 ${gz(day)} · 대운 시작 ${start}세`;
   const fmt = g => g.map(([a, b]) => `${a}~${b}세`).join(", ");
@@ -140,8 +147,10 @@ $("go").addEventListener("click", () => {
   $("next").textContent = !gold.length ? "" : left.length
     ? (left[0][0] <= now ? `👉 지금 재물 대운 한가운데예요! (${left[0][0]}~${left[0][1]}세)` : `👉 다음 재물 대운까지 ${left[0][0] - now}년 남았어요 (${left[0][0]}세부터)`)
     : "👉 큰 재물 대운은 지났지만, 해마다 바뀌는 운에서 돈 기회는 계속 와요.";
-  $("why").innerHTML = `내 기운은 <strong>${EL[me]}(${ELH[me]})</strong>, 나의 재물은 <strong>${EL[money]}(${ELH[money]})</strong>이에요.` +
-    (gold.length ? ` ${EL[money]} 기운이 들어오는 10년이 재물 대운이에요.` : ` 대운에 ${EL[money]} 기운이 직접 들어오지 않아, 해마다 바뀌는 운에서 돈 기회가 와요.`);
+  const gn = good.map(e => `${EL[e]}(${ELH[e]})`).join("·");
+  $("why").innerHTML = `내 기운은 <strong>${EL[me]}(${ELH[me]})</strong>, 사주에서 이 기운이 <strong>${strong ? "강한 편" : "약한 편"}</strong>이에요. ` +
+    (strong ? `힘이 넉넉해서, <strong>${gn}</strong> 기운이 들어올 때 그 힘이 돈으로 바뀌어요.`
+            : `돈이 와도 붙잡을 힘이 필요해서, 나를 받쳐주는 <strong>${gn}</strong> 기운이 들어올 때 돈이 모여요.`);
   $("result").classList.add("show");
   $("result").scrollIntoView({behavior: "smooth", block: "start"});
 });
